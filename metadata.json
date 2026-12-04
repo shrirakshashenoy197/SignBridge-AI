@@ -1,0 +1,6 @@
+{
+  "name": "SignBridge AI",
+  "description": "Accessible hospital communication bridge helping Deaf and non-speaking patients communicate clearly with medical staff in English and Kannada.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,178 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['userId', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'createdAt'])
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFavouritePhrase(data, userId, favouriteId) {
+      return data.keys().hasAll(['id', 'userId', 'text', 'language', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'text', 'language', 'createdAt'])
+        && data.id == favouriteId
+        && isValidId(data.id)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 200
+        && data.language in ['en', 'kn']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSampleList(samples) {
+      return samples is list
+        && samples.size() <= 100
+        && (
+          samples.size() == 0 || (
+            samples[0] is map
+            && samples[0].keys().hasAll(['handCount', 'vector'])
+            && samples[0].keys().hasOnly(['handCount', 'vector'])
+            && samples[0].handCount in [1, 2]
+            && samples[0].vector is list
+            && samples[0].vector.size() in [63, 126]
+          )
+        );
+    }
+
+    function isValidSignLabel(data, userId, labelId) {
+      return data.keys().hasAll(['id', 'userId', 'slotIndex', 'label', 'samples', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'slotIndex', 'label', 'samples', 'createdAt', 'updatedAt'])
+        && data.id == labelId
+        && isValidId(data.id)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.slotIndex is int
+        && data.slotIndex >= 0
+        && data.slotIndex <= 200
+        && data.label is string
+        && data.label.size() <= 40
+        && isValidSampleList(data.samples)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMotionSample(data, userId, sampleId) {
+      return data.keys().hasAll(['id', 'userId', 'version', 'label', 'handCount', 'frameCount', 'sequence', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'version', 'label', 'handCount', 'frameCount', 'sequence', 'createdAt'])
+        && data.id == sampleId
+        && isValidId(data.id)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.version == 2
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 120
+        && data.handCount in [1, 2]
+        && data.frameCount == 30
+        && data.sequence is list
+        && data.sequence.size() == 4650
+        && data.sequence[0] is number
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /favourites/{favouriteId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(favouriteId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(favouriteId)
+          && isValidFavouritePhrase(incoming(), userId, favouriteId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(favouriteId)
+          && isValidFavouritePhrase(incoming(), userId, favouriteId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'language'])
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(favouriteId);
+      }
+
+      match /signLabels/{labelId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(labelId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(labelId)
+          && isValidSignLabel(incoming(), userId, labelId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(labelId)
+          && isValidSignLabel(incoming(), userId, labelId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['label', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['samples', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['label', 'samples', 'updatedAt'])
+          )
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().slotIndex == existing().slotIndex
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(labelId);
+      }
+
+      match /motionSamples/{sampleId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(sampleId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(sampleId)
+          && isValidMotionSample(incoming(), userId, sampleId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(sampleId);
+      }
+    }
+  }
+}

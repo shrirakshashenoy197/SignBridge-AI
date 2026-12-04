@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Minimal anonymous user anchor document containing no PII.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase anonymous user UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the anonymous profile was initialized."
+        }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "FavouritePhrase": {
+      "title": "FavouritePhrase",
+      "description": "A user-saved favourite phrase for quick hospital communication.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner anonymous user UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Phrase text in English or Kannada.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "language": {
+          "type": "string",
+          "description": "Language code for the phrase.",
+          "enum": ["en", "kn"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["id", "userId", "text", "language", "createdAt"]
+    },
+    "SignLabel": {
+      "title": "SignLabel",
+      "description": "A customizable sign word slot and its normalized landmark feature vectors (no video/images stored).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Slot identifier (e.g., slot-0 through slot-4).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner anonymous user UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slotIndex": {
+          "type": "integer",
+          "description": "Ordering index from 0 to 200 to support 30+ custom signs."
+        },
+        "label": {
+          "type": "string",
+          "description": "Editable sign word label.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "samples": {
+          "type": "array",
+          "description": "Bounded list (max 100) of normalized 1-hand or 2-hand landmark vectors."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "userId", "slotIndex", "label", "samples", "createdAt", "updatedAt"]
+    },
+    "MotionSample": {
+      "title": "MotionSample",
+      "description": "One private v2 resampled 30-frame MediaPipe Pose+Hand motion phrase sequence per document (zero video or audio stored).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Motion sample document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner anonymous user UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "integer",
+          "description": "Motion sample feature schema version (2 includes upper-body pose normalization + hand shapes)."
+        },
+        "label": {
+          "type": "string",
+          "description": "Full phrase sentence label for the motion sign.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "handCount": {
+          "type": "integer",
+          "description": "Dominant number of tracked hands (1 or 2)."
+        },
+        "frameCount": {
+          "type": "integer",
+          "description": "Exact resampled frame count (30)."
+        },
+        "sequence": {
+          "type": "array",
+          "description": "Flattened 30-frame normalized pose+hand landmark sequence (4650 numbers)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["id", "userId", "version", "label", "handCount", "frameCount", "sequence", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private anonymous user root document (no PII stored)."
+    },
+    "/users/{userId}/favourites/{favouriteId}": {
+      "schema": { "$ref": "#/entities/FavouritePhrase" },
+      "description": "Private per-user saved favourite phrases."
+    },
+    "/users/{userId}/signLabels/{labelId}": {
+      "schema": { "$ref": "#/entities/SignLabel" },
+      "description": "Private per-user custom sign labels and normalized landmark vectors."
+    },
+    "/users/{userId}/motionSamples/{sampleId}": {
+      "schema": { "$ref": "#/entities/MotionSample" },
+      "description": "Private per-user motion sign landmark sequence samples (one document per sample)."
+    }
+  }
+}

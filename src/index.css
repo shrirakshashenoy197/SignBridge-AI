@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans Kannada', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', 'Noto Sans Kannada', system-ui, -apple-system, sans-serif;
+}
+
+html {
+  font-family: var(--font-body);
+  background-color: #F8FAFC;
+  color: #0F172A;
+}
+
+h1, h2, h3, h4, button {
+  font-family: var(--font-display);
+}
+
+html.text-scale-large {
+  font-size: 18px;
+}
+
+html.text-scale-xlarge {
+  font-size: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none !important;
+  }
+}
