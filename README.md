@@ -1,6 +1,6 @@
 # SignBridge AI
 
-SignBridge AI is a full-stack hospital communication bridge designed to help Deaf and non-speaking patients communicate clearly and safely with hospital staff in **English** and **Kannada (ಕನ್ನಡ)**.
+SignBridge AI is a full-stack hospital communication bridge designed to help Deaf and non-speaking patients communicate clearly and safely with hospital staff in **English** and **ಕನ್ನಡ**.
 
 ## Core Modes
 
