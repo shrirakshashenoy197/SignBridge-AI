@@ -8,7 +8,6 @@ Our goal is to make healthcare communication more accessible, inclusive, and eas
 
 **Live Website:** https://fzjrdzwg-3000.inc1.devtunnels.ms/
 
-> **Note:** The live demo uses a development tunnel. It is accessible only while the development server and tunnel are running.
 
 ---
 
@@ -150,7 +149,7 @@ Also includes a **Pain Level 1–5** selector to help patients communicate their
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone <(https://github.com/shrirakshashenoy197)>
 ```
 
 ### 2. Navigate to the Project Folder
