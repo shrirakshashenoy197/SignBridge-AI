@@ -146,7 +146,7 @@ Also includes a **Pain Level 1–5** selector to help patients communicate their
 ### 1. Clone the Repository
 
 ```bash
-git clone <https://github.com/shrirakshashenoy197>
+git clone https://github.com/shrirakshashenoy197
 ```
 
 ### 2. Navigate to the Project Folder
