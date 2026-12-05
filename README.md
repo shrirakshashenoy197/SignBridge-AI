@@ -8,7 +8,6 @@ Our goal is to make healthcare communication more accessible, inclusive, and eas
 
 **Live Website:** https://fzjrdzwg-3000.inc1.devtunnels.ms/
 
-
 ---
 
 ## Core Modes
@@ -37,7 +36,7 @@ Our goal is to make healthcare communication more accessible, inclusive, and eas
   - Shows **"Not sure"** when recognition is uncertain.
   - Commits a recognized word only after the sign remains steady for approximately 1 second.
 
-> **Note:** The current prototype supports a small, customizable sign vocabulary. It is not a complete Indian Sign Language (ISL) translation system.
+
 
 ### 3. Picture Communication
 
@@ -115,8 +114,6 @@ Also includes a **Pain Level 1–5** selector to help patients communicate their
 - **Local Storage Fallback:** If Firebase Anonymous Sign-In is disabled or unavailable, the application automatically uses browser `localStorage`.
 - **No Media Storage:** Video frames, audio recordings, and conversation transcripts are never stored in the database or browser storage.
 
-> **Disclaimer:** SignBridge AI is a communication-support prototype. It does not replace qualified sign language interpreters, professional medical advice, or emergency medical services.
-
 ---
 
 ## Technology Stack
@@ -149,7 +146,7 @@ Also includes a **Pain Level 1–5** selector to help patients communicate their
 ### 1. Clone the Repository
 
 ```bash
-git clone <(https://github.com/shrirakshashenoy197)>
+git clone <https://github.com/shrirakshashenoy197>
 ```
 
 ### 2. Navigate to the Project Folder
@@ -173,8 +170,6 @@ Add your Gemini API key:
 ```env
 GEMINI_API_KEY="your-gemini-api-key"
 ```
-
-> Keep your API key private. Never upload your `.env` file or expose your API key in the frontend or public GitHub repository.
 
 ### 5. Configure Firebase Anonymous Sign-In
 
@@ -235,7 +230,7 @@ npm start
 
 ---
 
-## Team SignBridge AI
+## Team Can-Coders
 
 Developed by:
 
